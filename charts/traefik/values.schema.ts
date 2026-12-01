@@ -119,6 +119,8 @@ interface TraefikUpstream {
   nameOverride?: string;
   fullnameOverride?: string;
   hub?: object;
+  /** Timeouts towards the proxied servers (Traefik 3.8+) */
+  serversTransport?: object;
   oci_meta?: object;
   offering_version?: string | null;
   enabled?: boolean;

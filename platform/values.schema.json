@@ -18473,6 +18473,10 @@
                 "securityContext": {
                   "type": "object"
                 },
+                "serversTransport": {
+                  "description": "Timeouts towards the proxied servers (Traefik 3.8+)",
+                  "type": "object"
+                },
                 "service": {
                   "type": "object"
                 },
