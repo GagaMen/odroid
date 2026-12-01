@@ -33,6 +33,6 @@ pins:
 # held, together with the reason.
 hold:
   typescript: >-
-    ts-json-schema-generator requires ^5.9.3 and uses the compiler API; a newer
-    major at the root would leave the generator on its own nested 5.x
+    ts-json-schema-generator accepts >=5.9 <7 and uses the compiler API; a newer
+    major at the root would leave the generator on its own nested 6.x
   node: stays on the LTS line; moving to the next one is a deliberate step
