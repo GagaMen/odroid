@@ -3,8 +3,8 @@
   "private": true,
   "description": "Dev tooling for Helm chart JSON Schema generation",
   "engines": {
-    "node": "24.14.1",
-    "npm": "11.11.0"
+    "node": "26.14.0",
+    "npm": "11.21.3"
   },
   "scripts": {
     "generate:actual": "ts-json-schema-generator --path './charts/actual/values.schema.ts' --type 'Values' --out './charts/actual/values.schema.json'",
