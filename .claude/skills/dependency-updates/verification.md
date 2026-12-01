@@ -23,8 +23,10 @@ count with the last `local-daily-*` backup), and no VolumeSnapshot is left behin
 keeps the selector and settings of the real backups; the verification backup expires with the
 schedule's TTL.
 
-Expected noise: snapshot-controller logs `failed to get snapshotContent` / `not found` for
-snapshots Velero already deleted after the upload. That is a cleanup race, not a failure.
+Expected noise: snapshot-controller logs `failed to get snapshotContent` / `not found`, or
+`could not sync snapshot ... requests an non-existing content`, for snapshots Velero already
+deleted after the upload. That is a cleanup race, not a failure, as long as no VolumeSnapshot
+is left behind.
 
 ## RustFS
 
