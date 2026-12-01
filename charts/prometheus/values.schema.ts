@@ -183,6 +183,8 @@ interface PrometheusNodeExporter {
   podAnnotations?: object;
   daemonsetAnnotations?: object;
   updateStrategy?: object;
+  /** Filesystem collector exclusions the chart passes by default; extraArgs is added after them */
+  defaultArgs?: string[];
   extraArgs?: any[];
   extraVolumeMounts?: any[];
   extraVolumes?: any[];
@@ -361,6 +363,8 @@ interface ServerSecurityContext {
    * @asType integer
    */
   runAsUser?: number;
+  /** RuntimeDefault since chart 31, for the restricted Pod Security Standard */
+  seccompProfile?: object;
 }
 
 interface ServerPersistentVolume {

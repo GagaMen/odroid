@@ -16214,6 +16214,13 @@
                     "daemonsetAnnotations": {
                       "type": "object"
                     },
+                    "defaultArgs": {
+                      "description": "Filesystem collector exclusions the chart passes by default; extraArgs is added after them",
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
                     "dnsConfig": {
                       "type": "object"
                     },
@@ -16842,6 +16849,10 @@
                         },
                         "runAsUser": {
                           "type": "integer"
+                        },
+                        "seccompProfile": {
+                          "description": "RuntimeDefault since chart 31, for the restricted Pod Security Standard",
+                          "type": "object"
                         }
                       },
                       "type": "object"
