@@ -61,7 +61,9 @@ Default ordering, adjust with reason:
 5. Major versions and anything with migration notes after the routine ones, each alone.
 6. Pins outside the charts last; they do not touch the cluster. npm: edit `package.json`, run
    `npm install`, then `npm run generate:all` (must leave no diff) and `release_diff.py`, which
-   exercises the Bitwarden CLI. Host pins under `ansible/`: edit the
+   exercises the Bitwarden CLI. For an override with an update, first check whether the package
+   that pulls it in (`npm ls <name>`) now requires that version itself; then the override is
+   removed instead of raised. Host pins under `ansible/`: edit the
    role default; the user runs the playbook (`ansible-playbook site.yml -K --tags <role>`).
 
 ## 4. Roll out one update at a time

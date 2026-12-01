@@ -8,7 +8,7 @@ Checks, against the place each one is published:
   chart     dependencies in charts/*/Chart.yaml (OCI registries and classic
             HTTP repositories)
   image     every repository/tag pair in charts/*/values.yaml, sidecars included
-  npm       devDependencies and engines in package.json
+  npm       devDependencies, engines and overrides in package.json
   pin       what scripts/update-check.yaml lists: tool versions in the Ansible
             roles, the MicroK8s channel
 
@@ -163,6 +163,20 @@ def images(node, path=""):
             yield from images(child, f"{path}.{key}" if path else str(key))
 
 
+def overrides(node, parent=None, path=""):
+    """(package, version, path) for every pinned version in package.json's overrides.
+
+    Keys may carry a range ("name@^1"); "." stands for the enclosing package.
+    "$name" values follow a devDependency, which is checked on its own.
+    """
+    for key, value in node.items():
+        name = parent if key == "." else key[:key.index("@", 1)] if "@" in key[1:] else key
+        if isinstance(value, dict):
+            yield from overrides(value, name, f"{path} > {key}" if path else key)
+        elif isinstance(value, str) and not value.startswith("$"):
+            yield name, value, path
+
+
 def chart_dependencies():
     """(wrapper directory, dependency) for every chart dependency."""
     for chart_file in sorted(ROOT.glob("charts/*/Chart.yaml")):
@@ -187,6 +201,10 @@ def inventory(config):
     package = json.loads((ROOT / "package.json").read_text())
     for name, version in (package.get("devDependencies") or {}).items():
         pins.append(dict(kind="npm", name=name, current=version, where="package.json devDependencies",
+                         published=lambda name=name: npm_versions(name)))
+    for name, version, path in overrides(package.get("overrides") or {}):
+        pins.append(dict(kind="npm", name=name, current=version,
+                         where=f"package.json overrides {path}".rstrip(),
                          published=lambda name=name: npm_versions(name)))
     engines = package.get("engines") or {}
     if "node" in engines:
