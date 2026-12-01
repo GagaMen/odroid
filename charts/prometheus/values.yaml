@@ -38,6 +38,12 @@ prometheus:
   # -- node-exporter: collect host-level metrics
   prometheus-node-exporter:
     enabled: true
+    # The chart's defaults replace node_exporter's built-in exclusions, which
+    # also skip /run/credentials. systemd mounts those read-only, so without the
+    # entry the read-only filesystem alert fires for every service credential.
+    defaultArgs:
+      - --collector.filesystem.mount-points-exclude=^/(dev|proc|sys|run/credentials/.+|run/containerd/.+|var/lib/docker/.+|var/lib/kubelet/.+)($|/)
+      - --collector.filesystem.fs-types-exclude=^(autofs|binfmt_misc|bpf|cgroup2?|configfs|debugfs|devpts|devtmpfs|fusectl|hugetlbfs|iso9660|mqueue|nsfs|overlay|proc|procfs|pstore|rpc_pipefs|securityfs|selinuxfs|squashfs|sysfs|tracefs|erofs)$
     extraArgs:
       # Surfaces failed units as node_systemd_unit_state{state="failed"}, so a
       # service that dies silently is visible instead of going unnoticed.
