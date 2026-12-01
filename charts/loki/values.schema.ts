@@ -210,6 +210,19 @@ interface LokiAppConfig {
   testSchemaConfig?: object;
   // UI
   ui?: object;
+  /** Logline index, queried by Loki 4.0 and later */
+  logline?: {
+    store?: {
+      /** First date (YYYY-MM-DD) from which Loki trusts the logline index */
+      min_date?: string | null;
+    };
+    query?: {
+      /** Use the logline index in queries; needs a Loki 4.0 or later image */
+      enabled?: boolean;
+    };
+    /** Extra arguments for every component that uses the logline index */
+    extraArgs?: string[];
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -395,6 +408,13 @@ interface LokiUpstream {
   rulerQueryFrontend?: LokiDistributorComponent;
   rulerQueryScheduler?: LokiQueryScheduler;
   patternIngester?: object;
+  // Data object and logline index components (Distributed mode)
+  dataobjBuilder?: LokiComponentBase;
+  dataobjCompactionPlanner?: LokiComponentBase;
+  dataobjCompactionWorker?: LokiComponentBase;
+  loglineCompactor?: LokiComponentBase;
+  loglineIndexBuilder?: LokiComponentBase;
+  loglineScheduler?: LokiComponentBase;
   overridesExporter?: object;
   rollout_operator?: object;
   // Gateway
