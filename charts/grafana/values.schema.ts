@@ -211,6 +211,12 @@ interface GrafanaNetworkPolicy {
     ports?: object[];
     to?: object[];
   };
+  /** Allow embedded NATS cluster traffic between Grafana pods; needs several replicas and an external database */
+  natsCluster?: {
+    enabled?: boolean;
+    /** @asType integer */
+    port?: number;
+  };
 }
 
 interface GrafanaImageRenderer {

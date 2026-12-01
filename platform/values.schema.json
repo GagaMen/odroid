@@ -3603,6 +3603,19 @@
                     },
                     "ingress": {
                       "type": "boolean"
+                    },
+                    "natsCluster": {
+                      "additionalProperties": false,
+                      "description": "Allow embedded NATS cluster traffic between Grafana pods; needs several replicas and an external database",
+                      "properties": {
+                        "enabled": {
+                          "type": "boolean"
+                        },
+                        "port": {
+                          "type": "integer"
+                        }
+                      },
+                      "type": "object"
                     }
                   },
                   "type": "object"
