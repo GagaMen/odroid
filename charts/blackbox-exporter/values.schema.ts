@@ -123,6 +123,23 @@ interface BlackboxExporterUpstream {
   commonLabels?: { [key: string]: string };
   verticalPodAutoscaler?: object;
   configReloader?: ConfigReloader;
+  /** Let the exporter re-read its configuration itself; mutually exclusive with configReloader */
+  configAutoReload?: {
+    enabled?: boolean;
+    /** Seconds between two reads of the configuration file */
+    interval?: IntegerType;
+  };
+  lifecycle?: object;
+  startupProbe?: object;
+  /** Seconds the pod gets to shut down; null leaves it out of the pod spec */
+  terminationGracePeriodSeconds?: IntegerType | null;
+  /** TLS and basic authentication for the exporter's endpoints (--web.config.file) */
+  webConfiguration?: {
+    config?: object;
+    existingSecret?: { name?: string };
+  };
+  /** Needs the Prometheus Operator CRDs */
+  probe?: object;
 }
 
 export interface Values {

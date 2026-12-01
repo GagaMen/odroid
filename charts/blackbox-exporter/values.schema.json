@@ -79,6 +79,20 @@
               },
               "type": "object"
             },
+            "configAutoReload": {
+              "additionalProperties": false,
+              "description": "Let the exporter re-read its configuration itself; mutually exclusive with configReloader",
+              "properties": {
+                "enabled": {
+                  "type": "boolean"
+                },
+                "interval": {
+                  "description": "Seconds between two reads of the configuration file",
+                  "type": "integer"
+                }
+              },
+              "type": "object"
+            },
             "configExistingSecretName": {
               "description": "Secret with the configuration instead of the config value",
               "type": "string"
@@ -289,6 +303,9 @@
             "kubeVersionOverride": {
               "type": "string"
             },
+            "lifecycle": {
+              "type": "object"
+            },
             "livenessProbe": {
               "type": "object"
             },
@@ -337,6 +354,10 @@
             },
             "priorityClassName": {
               "type": "string"
+            },
+            "probe": {
+              "description": "Needs the Prometheus Operator CRDs",
+              "type": "object"
             },
             "prometheusRule": {
               "description": "Needs the Prometheus Operator CRDs",
@@ -433,8 +454,22 @@
               "description": "Needs the Prometheus Operator CRDs",
               "type": "object"
             },
+            "startupProbe": {
+              "type": "object"
+            },
             "strategy": {
               "type": "object"
+            },
+            "terminationGracePeriodSeconds": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Seconds the pod gets to shut down; null leaves it out of the pod spec"
             },
             "tolerations": {
               "items": {
@@ -449,6 +484,25 @@
               "type": "array"
             },
             "verticalPodAutoscaler": {
+              "type": "object"
+            },
+            "webConfiguration": {
+              "additionalProperties": false,
+              "description": "TLS and basic authentication for the exporter's endpoints (--web.config.file)",
+              "properties": {
+                "config": {
+                  "type": "object"
+                },
+                "existingSecret": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              },
               "type": "object"
             }
           },
