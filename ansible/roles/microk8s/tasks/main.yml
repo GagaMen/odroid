@@ -76,6 +76,20 @@
   changed_when: false
   when: not ansible_check_mode or microk8s_installed | length > 0
 
+# Every five seconds MicroK8s compares the node's addresses with the API server certificate.
+# On any difference it reissues the certificate, kills every container and restarts containerd
+# under mounted volumes. A DHCP renewal or a systemd-networkd restart by needrestart is enough.
+# The lock turns that off; see "Changing the node's address" in roles/host/README.md.
+- name: Stop MicroK8s from reissuing its certificate on address changes
+  become: true
+  ansible.builtin.file:
+    path: /var/snap/microk8s/current/var/lock/no-cert-reissue
+    state: touch
+    mode: "0700"
+    modification_time: preserve
+    access_time: preserve
+  when: not ansible_check_mode or microk8s_installed | length > 0
+
 - name: Read the enabled addons
   become: true
   ansible.builtin.command: microk8s status --format yaml

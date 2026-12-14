@@ -696,10 +696,38 @@ snap refresh --time                     # hold is reflected in the schedule
 
 ## Changing the node's address
 
-MicroK8s issues two certificates that name the node's IP addresses. The API server's
-`server.crt` is checked on every start and reissued when the addresses change. The kubelet's
-serving certificate, `kubelet.crt`, is issued once at installation and never again; `microk8s
-refresh-certs` does not cover it either.
+MicroK8s issues two certificates that name the node's IP addresses: the API server's
+`server.crt` and the kubelet's serving certificate, `kubelet.crt`. Neither is reissued on its
+own here.
+
+### The API server certificate
+
+Out of the box, MicroK8s' `apiservice-kicker` compares the output of `hostname -I` with
+`server.crt` every five seconds. On any difference it reissues the certificate, then stops
+kubelite, kills every container and restarts containerd. That is a hard kill under mounted
+volumes. Databases and Prometheus lose whatever they had not flushed, and Prometheus starts
+with a repaired WAL, which raises the TSDB maintenance alert.
+
+The difference can be momentary. `hostname -I` includes the dynamic IPv6 addresses. When
+unattended-upgrades updates a library that systemd-networkd uses, needrestart restarts
+networkd. While networkd renews its leases, the address list briefly differs from the one in
+the certificate. Two library updates in one run were enough for two complete kills in a minute.
+
+The `microk8s` role therefore creates `$SNAP_DATA/var/lock/no-cert-reissue`. MicroK8s itself
+sets this lock on nodes that join a cluster. With the lock, the kicker no longer looks at the
+addresses at all. The certificate keeps the names it was issued with, and connections to the
+API server through `127.0.0.1` and the service address `10.152.183.1` are not affected. After a
+real address change, reissue it by hand. This restarts only kubelite; the containers keep
+running:
+
+```bash
+sudo microk8s refresh-certs --cert server.crt
+```
+
+### The kubelet certificate
+
+`kubelet.crt` is issued once at installation and never again; `microk8s refresh-certs` does
+not cover it.
 
 After the address changes, the API server can no longer verify the kubelet. Everything that
 goes through the kubelet fails, while the pods themselves keep running:
