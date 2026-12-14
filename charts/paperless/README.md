@@ -179,6 +179,63 @@ password.
 - **No spaces** in the password or in any other value the Samba container reads from its
   environment: the image's entrypoint splits them on whitespace.
 
+## ASN Labels
+
+An archive serial number (ASN) links a paper original to its document in paperless: file
+the originals in one folder, ordered by number, and the ASN tells where a sheet is.
+[`tools/asn-labels.py`](tools/asn-labels.py) prints the numbers as QR code labels on Avery
+Zweckform L4731REV sheets (A4, 189 labels of 25.4 × 10 mm). Stuck on a page before scanning,
+the code is read during consumption and fills in the document's ASN.
+
+```bash
+charts/paperless/tools/asn-labels.py                         # one sheet, ASN00001 to ASN00189
+charts/paperless/tools/asn-labels.py --start 190 --sheets 2  # two sheets, continuing at 190
+charts/paperless/tools/asn-labels.py --outline               # label borders, for a test print
+```
+
+- **Continue from the printed numbers, not from paperless.** Labels that are printed but not
+  yet used still carry the numbers between paperless's highest ASN and the end of the sheet.
+  The script prints the `--start` for the next sheet, and the default file name
+  (`asn-00001-00189.pdf`) keeps the range.
+- **Print at actual size**, 100 % without "fit to page". Print once with `--outline` on plain
+  paper and hold it against a label sheet. If the grid is off, `--offset-x` and `--offset-y`
+  (mm, positive moves right and down) shift everything.
+- **Stick the label on the first page** and keep a few millimetres of blank paper around it;
+  the reader needs a quiet zone around the code.
+- `--prefix` must match `PAPERLESS_CONSUMER_ASN_BARCODE_PREFIX` (default `ASN`), `--digits`
+  sets the zero padding (default 5).
+
+The script needs nothing beyond the Python 3 standard library; it encodes the QR codes itself.
+
+### Reading the Labels
+
+Barcode detection is off by default. Turn on the ASN and limit the search to the first page:
+paperless renders every page it searches as an image, which costs noticeable time on ARM.
+
+```yaml
+paperless:
+  env:
+    - name: PAPERLESS_CONSUMER_ENABLE_ASN_BARCODE
+      value: "true"
+    - name: PAPERLESS_CONSUMER_BARCODE_MAX_PAGES
+      value: "1"
+```
+
+A scan whose ASN is already taken is not consumed; the task list reports that the ASN
+already exists. This also holds while the earlier document is in the trash.
+
+The same code can set a tag as well, e.g. one that marks documents whose original was kept:
+
+```yaml
+    - name: PAPERLESS_CONSUMER_ENABLE_TAG_BARCODE
+      value: "true"
+    - name: PAPERLESS_CONSUMER_TAG_BARCODE_MAPPING
+      value: '{"^ASN\\d+$": "Paper original"}'
+```
+
+The mapping replaces paperless's default, `{"TAG:(.*)": "\\g<1>"}`; add that pattern to the
+JSON to keep `TAG:` barcodes working. A tag that does not exist yet is created.
+
 ## Tips
 
 ### Backup Configuration
