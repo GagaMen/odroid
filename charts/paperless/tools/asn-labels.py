@@ -31,7 +31,7 @@ COLS, ROWS = 7, 27
 LABEL_W, LABEL_H = 25.4, 10.0
 PITCH_X, PITCH_Y = 27.9, 10.0  # label width plus the 2.5 mm gap between columns
 LEFT = (PAGE_W - (COLS - 1) * PITCH_X - LABEL_W) / 2  # 8.6, grid centred
-TOP = (PAGE_H - ROWS * PITCH_Y) / 2  # 13.5
+TOP = 13.0  # measured on a sheet: 13 mm above the grid, 14 mm below
 
 # --- Label layout (mm, relative to the label's top-left corner) --------------
 QR_SIZE = 8.0  # 21 modules of 0.38 mm: about 4.5 pixels each at 300 dpi
