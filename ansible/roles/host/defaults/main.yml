@@ -13,6 +13,8 @@ host_packages:
   - nfs-common
   # Used by node-exporter-apt.
   - python3-apt
+  # Installs upgrades on its own; see "Unattended upgrades" in the README.
+  - unattended-upgrades
 
 # Purged on every host; see "Packages without a job here" in the README.
 host_removed_packages:

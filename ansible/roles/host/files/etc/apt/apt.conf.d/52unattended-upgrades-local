@@ -1,0 +1,16 @@
+// Installed by the ansible host role; see "Unattended upgrades" in
+// ansible/roles/host/README.md. Read after 50unattended-upgrades, so the list
+// below is appended to the distribution's, and the scalars below win.
+
+// The distribution default installs only from -security. Take -updates as
+// well, so bug fixes arrive the same way. The board vendor's repository stays
+// out: it ships the kernel and the boot loader.
+Unattended-Upgrade::Allowed-Origins {
+	"${distro_id}:${distro_codename}-updates";
+};
+
+// How often both steps run is decided by the timers in apt-daily.timer.d and
+// apt-daily-upgrade.timer.d. "always" keeps apt.systemd.daily from skipping a
+// run because its last one is less than a day old.
+APT::Periodic::Update-Package-Lists "always";
+APT::Periodic::Unattended-Upgrade "always";

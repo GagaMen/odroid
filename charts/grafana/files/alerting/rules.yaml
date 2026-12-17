@@ -718,7 +718,7 @@ groups:
   interval: 1m
   rules:
   - uid: ffx2axsnn6e4ge
-    title: Wartung | Sicherheitsupdates verfügbar
+    title: Wartung | Sicherheitsupdates bleiben liegen
     condition: C
     data:
     - refId: A
@@ -728,7 +728,10 @@ groups:
       datasourceUid: prometheus
       model:
         editorMode: code
-        expr: apt_upgrades_security_pending
+        # unattended-upgrades runs every four hours. A security update that is still pending
+        # through a whole day was skipped by several runs: held back, blocked by a conffile
+        # question or a dependency, or the runs are not happening at all.
+        expr: min_over_time(apt_upgrades_security_pending[1d])
         instant: true
         intervalMs: 1000
         legendFormat: __auto
@@ -764,7 +767,64 @@ groups:
     execErrState: Error
     for: 15m
     annotations:
-      summary: 🔐 {{ $values.A }} Sicherheitsupdates stehen aus
+      summary: '🔐 {{ $values.A }} Sicherheitsupdates stehen seit einem Tag aus, unattended-upgrades installiert sie
+        nicht.\nWarum: /var/log/unattended-upgrades/unattended-upgrades.log'
+    labels:
+      priority: '4'
+    isPaused: false
+    notification_settings:
+      receiver: Ntfy
+  - uid: dq4uzol28ag2go
+    title: Wartung | Automatische Updates laufen nicht
+    condition: C
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        editorMode: code
+        # Hours since apt-daily (action=update) or apt-daily-upgrade (action=upgrade) last
+        # succeeded. Both run every four hours, so 12 means three runs in a row failed.
+        expr: round((time() - apt_periodic_last_success_timestamp_seconds) / 3600)
+        instant: true
+        intervalMs: 1000
+        legendFormat: __auto
+        maxDataPoints: 43200
+        range: false
+        refId: A
+    - refId: C
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 12
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+    noDataState: NoData
+    execErrState: Error
+    for: 15m
+    annotations:
+      summary: '⏳ apt {{ $labels.action }} lief seit {{ $values.A }} Stunden nicht mehr erfolgreich.\nPrüfen: systemctl
+        status apt-daily.service apt-daily-upgrade.service'
     labels:
       priority: '4'
     isPaused: false

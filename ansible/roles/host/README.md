@@ -900,13 +900,68 @@ The end-to-end check is a backup whose data mover mounts a clone of every labell
 velero -n platform backup create verify-multipath --from-schedule local-daily --wait
 ```
 
+## Unattended upgrades
+
+### The problem
+
+Out of the box, unattended-upgrades installs only from `-security`, once a day. Two timers
+drive it: `apt-daily.timer` refreshes the package lists at 06:00 or 18:00 plus a random delay
+of up to twelve hours, `apt-daily-upgrade.timer` installs at 06:00 plus up to an hour. The
+refresh therefore usually lands *after* the day's install. A security update published
+overnight shows up as pending in the morning and stays pending until the next morning, so an
+alert on pending security updates fires nearly every day for something that fixes itself.
+Bug fixes from `-updates` are never installed at all.
+
+`apt.systemd.daily`, which both timers run, also keeps a stamp per step and skips a step whose
+last run is younger than its `APT::Periodic` interval. With the default of one day, running the
+timers more often changes nothing on its own.
+
+### Applying
+
+The `host` role (`--tags host`) installs:
+
+| File | Effect |
+|---|---|
+| `/etc/apt/apt.conf.d/52unattended-upgrades-local` | adds `-updates` to the allowed origins; sets both `APT::Periodic` intervals to `always` |
+| `/etc/systemd/system/apt-daily.timer.d/10-interval.conf` | refreshes the lists every four hours at :00, up to 15 minutes late |
+| `/etc/systemd/system/apt-daily-upgrade.timer.d/10-interval.conf` | installs every four hours at :30, up to 15 minutes late |
+
+The refresh always finishes before the install that follows it, so a fix is installed at most
+about four and a half hours after it is published. With the intervals at `always`, the timers
+alone decide how often both steps run.
+
+The apt configuration is a file of its own rather than an edit of `50unattended-upgrades`,
+which belongs to the package. APT reads it later, appends its origin to the list there and
+overrides `20auto-upgrades`.
+
+The board vendor's repository is deliberately not an allowed origin. It ships the kernel, the
+boot loader and the boot script; an update that leaves the board unbootable needs someone at the
+machine. Its updates appear in the weekly update report and are installed by hand. Snaps are not
+apt packages and follow "Snap update discipline" above.
+
+More packages and more runs mean more of what an upgrade does on its own. needrestart restarts
+services whose libraries were replaced, which for systemd-networkd used to kill every container
+(see "Changing the node's address"). Kernel and library updates still wait for a reboot, which
+`node_reboot_required` reports.
+
+### Verifying
+
+```bash
+apt-config dump Unattended-Upgrade::Allowed-Origins APT::Periodic
+systemctl list-timers 'apt-daily*'
+sudo unattended-upgrade --dry-run --debug 2>&1 | grep -E "Allowed origins|Packages that will be upgraded"
+```
+
+After a run, `/var/log/unattended-upgrades/unattended-upgrades.log` shows what was installed
+and why a package was left out.
+
 ## Update visibility
 
 ### The problem
 
 Holding a snap (see above) means nothing tells you an update exists. Distribution packages
-have the same gap in the other direction: unattended-upgrades may install them, but nothing
-reports what is outstanding or that a reboot is now required.
+have the same gap in the other direction: unattended-upgrades installs them, but nothing
+reports what is outstanding, whether it still runs, or that a reboot is now required.
 
 Both gaps are filled by writing metrics into the node_exporter textfile collector, so update
 state shows up beside every other host metric and can be alerted on.
@@ -921,6 +976,14 @@ state shows up beside every other host metric and can be alerted on.
 | `apt_upgrades_security_pending` | of those, ones from a security source |
 | `apt_upgrades_pending{origin,archive}` | breakdown by source |
 | `node_reboot_required` | `/var/run/reboot-required` exists |
+| `apt_periodic_last_success_timestamp_seconds{action}` | when the list refresh (`update`) or unattended-upgrades (`upgrade`) last succeeded |
+
+The timestamps are the modification times of `update-stamp` and `upgrade-stamp` in
+`/var/lib/apt/periodic/`. `apt.systemd.daily` touches each only after its step exited
+successfully, so a run that failed, or one that did not happen, leaves the old time. A
+pending security update alone says little while unattended-upgrades runs every few hours;
+the alerts look at these timestamps instead, and at security updates that stay pending for a
+whole day.
 
 Note that Ubuntu mirrors security fixes into `-updates`, so a package can appear in both
 archives. The script counts a package as a security update if *any* of its origins is a
@@ -1006,7 +1069,7 @@ ls -l /var/lib/prometheus/node-exporter/            # apt.prom and snap.prom
 systemctl list-timers node-exporter-textfile.timer
 
 curl -s localhost:9100/metrics | grep -E \
-  "apt_upgrades|snap_refresh_available|node_reboot_required|node_watchdog_present"
+  "apt_upgrades|apt_periodic|snap_refresh_available|node_reboot_required|node_watchdog_present"
 curl -s localhost:9100/metrics | grep -c node_systemd_unit_state   # > 0
 ```
 

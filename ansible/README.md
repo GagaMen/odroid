@@ -89,7 +89,7 @@ one.
 
 | Role | What it does |
 |---|---|
-| `host` | Base packages, hostname, timezone, systemd drop-ins, journald limits, sysctls, multipath blacklist, masked units, textfile collector for node_exporter |
+| `host` | Base packages, hostname, timezone, unattended-upgrades schedule and origins, systemd drop-ins, journald limits, sysctls, multipath blacklist, masked units, textfile collector for node_exporter |
 | `boot` | AppArmor and cgroup v2 kernel parameters, hardware watchdog overlay and systemd watchdog |
 | `storage` | Data disk and bind mounts in `/etc/fstab`; runs before `microk8s` so its state lands on the data disk |
 | `microk8s` | Installs MicroK8s if missing, holds the snaps, grants the user access, enables addons, kubectl wrapper for k9s |
