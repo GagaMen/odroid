@@ -5,8 +5,10 @@ Helm chart wrapper for [vmware-tanzu/velero](https://github.com/vmware-tanzu/hel
 Velero snapshots the labelled PVCs through the CSI snapshot API
 ([snapshot-controller](../snapshot-controller/README.md), class `longhorn-snapshot`),
 uploads the snapshot data with **Kopia** and deletes the snapshot again. Kopia encrypts
-everything it writes, so the objects in the bucket are ciphertext -- which is what makes
-an external S3 bucket acceptable as a backup target.
+everything it writes, so the volume data in the bucket is ciphertext -- which is what makes
+an external S3 bucket acceptable as a backup target. Velero's own files under `backups/`
+are not encrypted: they hold the PVC manifests and the backup logs, no file contents and
+no Secrets.
 
 ```
 Schedule ─▶ Backup ─▶ VolumeSnapshot (Longhorn) ─▶ DataUpload ─▶ Kopia ─▶ S3
@@ -55,7 +57,7 @@ secret.
 |-----|---------|-------------|
 | `targets.local.enabled` | `true` | RustFS in this cluster |
 | `targets.local.s3Url` | `http://platform-rustfs-svc.platform.svc:9000` | In-cluster endpoint |
-| `targets.cloud.enabled` | `false` | External S3, off until a provider is picked |
+| `targets.cloud.enabled` | `false` | External S3-compatible bucket |
 | `targets.<t>.scheduleOffsetMinutes` | `0` / `30` | Staggers targets so they do not upload at once |
 
 To switch the cloud target on, in `platform/values.yaml`:
@@ -68,14 +70,39 @@ velero:
       bucket: my-bucket
       region: eu-central-1
       s3Url: https://s3.example.com
-      accessKey: <key>
-      secretKey: <secret>
 ```
+
+The key pair, `targets.cloud.accessKey` and `secretKey`, comes from the vault through
+`secrets/mapping.yaml` (see [Secrets](../../platform/README.md#secrets)).
 
 The credentials file itself is rendered by the platform chart
 (`platform/templates/velero-credentials.yaml`) as the secret `velero-credentials`: it
 combines the RustFS keys with the cloud keys, so the RustFS credentials exist in exactly
 one place.
+
+### Protect the external bucket against deletion
+
+Velero needs to delete objects, for expired backups and for Kopia's maintenance. Whoever
+takes over the cluster therefore holds a key that can empty the bucket. Encryption does not
+help against that; versioning together with a restricted key does:
+
+- **Versioning** on the bucket turns a plain delete or overwrite into a new version. The old
+  one stays, and neither Velero nor Kopia notices the difference.
+- **A key without `s3:DeleteObjectVersion`**, and without permission to change the bucket's
+  versioning, lifecycle rules or policy, cannot remove those old versions. It needs only:
+
+  | Resource | Actions |
+  |----------|---------|
+  | bucket | `s3:ListBucket`, `s3:GetBucketLocation`, `s3:ListBucketMultipartUploads` |
+  | objects | `s3:GetObject`, `s3:PutObject`, `s3:DeleteObject`, `s3:AbortMultipartUpload`, `s3:ListMultipartUploadParts` |
+
+- **A lifecycle rule** expires noncurrent versions, for example after 30 days. Without it the
+  bucket grows forever. The number of days is the time left to notice a deletion and undo it.
+
+Object Lock with a default retention does not replace this. The retention counts from the
+upload, not from the deletion, and Kopia uploads unchanged data only once: after the
+retention period the oldest, still referenced data is unprotected again. Kopia can extend
+the locks during maintenance, but Velero does not expose that option.
 
 ## The Kopia repository password
 

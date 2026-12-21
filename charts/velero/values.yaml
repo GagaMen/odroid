@@ -1,6 +1,7 @@
 # yaml-language-server: $schema=values.schema.json
 # Default values for the velero chart wrapper.
-# Credentials and the cloud target go into platform/values.yaml (gitignored).
+# The cloud target goes into platform/values.yaml (gitignored), credentials into the
+# vault (secrets/mapping.yaml).
 
 # Password of the Kopia repository. Velero ships a well-known default password,
 # so this must be set before the first backup and cannot be changed afterwards.
@@ -35,8 +36,8 @@ scope:
       policies: ["gfs"]
       ttl: 8784h
 
-# Backup storage locations. Kopia encrypts before upload, so both targets hold
-# ciphertext only.
+# Backup storage locations. Kopia encrypts volume data before upload; only PVC
+# manifests and backup logs are stored in the clear.
 targets:
   local:
     enabled: true

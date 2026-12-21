@@ -587,8 +587,9 @@ kubectl logs -n ntfy deployment/ntfy
 
 **Velero** snapshots the labelled PVCs through the `longhorn-snapshot`
 `VolumeSnapshotClass` (`templates/volumesnapshotclass.yaml`) and uploads them with Kopia,
-encrypted, to [RustFS](../charts/rustfs/README.md). An external S3 target is prepared in
-the [Velero chart](../charts/velero/README.md) and switched off until needed.
+encrypted, to [RustFS](../charts/rustfs/README.md). RustFS keeps its data on the same disk as
+the volumes, so it covers mistakes but not a dead disk. For that, enable the external S3
+target of the [Velero chart](../charts/velero/README.md#targets).
 
 Longhorn's own backup target and recurring jobs were retired in favour of Velero:
 Longhorn backups are unencrypted, and the NFS share they went to lived on the same NVMe
