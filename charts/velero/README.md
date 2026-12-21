@@ -213,6 +213,19 @@ kubectl -n restore-test get pvc
 kubectl delete namespace restore-test
 ```
 
+### Rotate the key of the external target
+
+Providers can limit how long an API key lives. Replace it before it expires:
+
+1. Create a new key for the same principal, so the bucket policy keeps applying.
+2. Update the key pair in the vault item named in `secrets/mapping.yaml` and deploy with
+   `scripts/helm-platform upgrade`.
+3. Check that the target is `Available` and run a backup to it.
+4. Delete the old key at the provider.
+5. Set the new expiry date in the alert `Wartung | API-Key des Backup-Ziels läuft ab`
+   (`charts/grafana/files/alerting/rules.yaml`). The alert reminds weekly from 30 days
+   before that date and does not stop until it is moved.
+
 ## Notes
 
 - The upstream chart binds Velero to `cluster-admin`. Velero has to be able to restore

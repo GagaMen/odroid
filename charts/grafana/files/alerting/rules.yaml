@@ -1200,6 +1200,114 @@ groups:
       priority: '2'
       schedule: weekly
     isPaused: false
+  - uid: velero-restore-test
+    title: Wartung | Restore-Test fällig
+    condition: C
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        editorMode: code
+        # Seven days contain one Sunday, and weekly alerts go out on Sundays only:
+        # one reminder each in March, June, September and December.
+        expr: (month() % 3 == bool 0) * (day_of_month() <= bool 7)
+        instant: true
+        intervalMs: 1000
+        legendFormat: __auto
+        maxDataPoints: 43200
+        range: false
+        refId: A
+    - refId: C
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 0
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+    noDataState: OK
+    execErrState: Error
+    for: 1h
+    annotations:
+      summary: '🧪 Quartalstest: Backup aus dem externen Ziel probeweise zurückspielen und mit dem Original vergleichen.\nProzedur: charts/velero/README.md, Abschnitt Test a restore without touching production'
+    labels:
+      priority: '2'
+      schedule: weekly
+    isPaused: false
+  - uid: velero-cloud-key-expiry
+    title: Wartung | API-Key des Backup-Ziels läuft ab
+    condition: C
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        editorMode: code
+        # Unix time of the key's expiry (2027-12-21). Set it to the new date after
+        # rotating the key; until then the reminder repeats every Sunday.
+        expr: floor(vector((1829347200 - time()) / 86400))
+        instant: true
+        intervalMs: 1000
+        legendFormat: __auto
+        maxDataPoints: 43200
+        range: false
+        refId: A
+    - refId: C
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 30
+            type: lt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+    noDataState: OK
+    execErrState: Error
+    for: 1h
+    annotations:
+      summary: '🔑 Der API-Key des externen Backup-Ziels läuft in {{ $values.A }} Tagen ab, danach schlagen die Backups dorthin fehl.\nProzedur: charts/velero/README.md, Abschnitt Rotate the key of the external target'
+    labels:
+      priority: '3'
+      schedule: weekly
+    isPaused: false
 - orgId: 1
   name: Every minute
   folder: Kubernetes
