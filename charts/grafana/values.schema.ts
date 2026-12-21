@@ -105,6 +105,8 @@ interface Datasource {
   access?: DatasourceAccess;
   isDefault?: boolean;
   jsonData?: object;
+  /** Write-only settings; reference an environment variable, never a literal secret */
+  secureJsonData?: object;
 }
 
 interface DatasourceFile {

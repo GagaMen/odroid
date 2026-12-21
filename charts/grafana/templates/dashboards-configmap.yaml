@@ -1,0 +1,18 @@
+{{- /*
+Dashboards shipped as plain files, for the same reason as the alerting files:
+Files.Get leaves the legend templates inside the JSON alone.
+*/}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-grafana-dashboards
+  # Same namespace as the grafana subchart, see alerting-configmap.yaml.
+  namespace: {{ .Values.grafana.namespaceOverride | default .Release.Namespace }}
+  labels:
+    app.kubernetes.io/name: grafana
+    app.kubernetes.io/instance: {{ .Release.Name }}
+data:
+{{- range $path, $_ := .Files.Glob "files/dashboards/*.json" }}
+  {{ base $path }}: |
+{{ $.Files.Get $path | indent 4 }}
+{{- end }}

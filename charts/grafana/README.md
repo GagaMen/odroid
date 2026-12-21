@@ -12,6 +12,43 @@ Provides dashboards, visualization, and unified alerting (Grafana Alerting repla
 - **Prometheus** – `http://prometheus-server.monitoring.svc.cluster.local`
 - **Loki** – `http://loki.monitoring.svc.cluster.local:3100`
 
+### Scaleway Cockpit
+
+The `Scaleway | ...` alert rules watch the size of an Object Storage bucket. They read Scaleway's
+own metrics from [Cockpit](https://www.scaleway.com/en/docs/cockpit/), queried directly instead
+of being copied into Prometheus. The data source has the uid `scaleway-cockpit` and goes into
+`platform/values.yaml`, because its URL identifies the account:
+
+```yaml
+grafana:
+  grafana:
+    datasources:
+      scaleway.yaml:
+        apiVersion: 1
+        datasources:
+          - name: Scaleway Cockpit
+            type: prometheus
+            uid: scaleway-cockpit
+            url: https://<data-source-id>.metrics.cockpit.<region>.scw.cloud/prometheus
+            access: proxy
+            jsonData:
+              httpHeaderName1: X-Token
+              timeInterval: 1m
+            secureJsonData:
+              httpHeaderValue1: $SCALEWAY_COCKPIT_TOKEN
+```
+
+The dashboard `Scaleway Object Storage` shows size, estimated cost and traffic from the same
+source.
+
+The token needs only the permission to query metrics. It comes from the vault through
+`secrets/mapping.yaml` as an environment variable of the Grafana container.
+
+## Dashboards
+
+JSON files in `files/dashboards/` are provisioned into the folder `Storage` and are read-only in
+the UI. Dashboards created in the UI are kept in Grafana's database on the volume.
+
 ## Alerting (ntfy)
 
 After deployment, configure ntfy as a contact point in Grafana UI:

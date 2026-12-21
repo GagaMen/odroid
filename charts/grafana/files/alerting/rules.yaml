@@ -1859,6 +1859,165 @@ groups:
     isPaused: false
     notification_settings:
       receiver: Ntfy
+  - uid: scaleway-bucket-cost
+    title: Scaleway | Speicherkosten zu hoch
+    condition: C
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: scaleway-cockpit
+      model:
+        editorMode: code
+        # Estimate: Standard Multi-AZ at 0.0146 EUR per GB and month plus 19 % VAT.
+        # The provider being unreachable is no cost problem, hence execErrState OK.
+        expr: round(sum(last_over_time(object_storage_bucket_usage_bytes_total[3h])) / 1e9 * 0.0146 * 1.19, 0.01)
+        instant: true
+        intervalMs: 1000
+        legendFormat: __auto
+        maxDataPoints: 43200
+        range: false
+        refId: A
+    - refId: C
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 1
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+    noDataState: OK
+    execErrState: OK
+    for: 1h
+    annotations:
+      summary: '💶 Der Speicher bei Scaleway kostet geschätzt {{ $values.A }} € im Monat (Grenze: 1 €).'
+    labels:
+      priority: '3'
+      schedule: weekly
+    isPaused: false
+  - uid: scaleway-bucket-growth
+    title: Scaleway | Bucket wächst ungewöhnlich schnell
+    condition: C
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: scaleway-cockpit
+      model:
+        editorMode: code
+        expr: round((sum(last_over_time(object_storage_bucket_usage_bytes_total[3h])) - sum(last_over_time(object_storage_bucket_usage_bytes_total[3h] offset 1d))) / 1e9, 0.1)
+        instant: true
+        intervalMs: 1000
+        legendFormat: __auto
+        maxDataPoints: 43200
+        range: false
+        refId: A
+    - refId: C
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 5
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+    noDataState: OK
+    execErrState: OK
+    for: 1h
+    annotations:
+      summary: '📈 Der Backup-Bucket bei Scaleway ist in 24 Stunden um {{ $values.A }} GB gewachsen.\nNach vielen neuen Dokumenten ist das normal, sonst prüfen: velero backup get -n platform'
+    labels:
+      priority: '3'
+    isPaused: false
+  - uid: scaleway-metrics-missing
+    title: Scaleway | Metriken fehlen
+    condition: C
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: scaleway-cockpit
+      model:
+        editorMode: code
+        # The two rules above stay silent without data, so an invalid token would
+        # disable them unnoticed.
+        expr: absent(last_over_time(object_storage_bucket_usage_bytes_total[6h]))
+        instant: true
+        intervalMs: 1000
+        legendFormat: __auto
+        maxDataPoints: 43200
+        range: false
+        refId: A
+    - refId: C
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 0
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+    noDataState: OK
+    execErrState: Alerting
+    for: 6h
+    annotations:
+      summary: '🕰️ Grafana bekommt keine Speicher-Metriken von Scaleway, Kosten und Wachstum werden nicht überwacht.\nVermutlich ist der Cockpit-Token ungültig.'
+    labels:
+      priority: '2'
+      schedule: weekly
+    isPaused: false
 - orgId: 1
   name: Every minute
   folder: Storage

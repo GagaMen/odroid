@@ -66,11 +66,30 @@ grafana:
     security:
       x_xss_protection: false
 
-  # -- Mount the alerting provisioning files built by templates/alerting-configmap.yaml
+  # -- Load the dashboards from files/dashboards. Read-only in the UI; Grafana
+  # picks up a changed file by itself.
+  dashboardProviders:
+    dashboardproviders.yaml:
+      apiVersion: 1
+      providers:
+        - name: files
+          orgId: 1
+          folder: Storage
+          type: file
+          allowUiUpdates: false
+          options:
+            path: /etc/grafana/dashboards
+
+  # -- Mount the provisioning files built by templates/alerting-configmap.yaml and
+  # templates/dashboards-configmap.yaml
   extraConfigmapMounts:
     - name: alerting
       configMap: '{{ .Release.Name }}-grafana-alerting'
       mountPath: /etc/grafana/provisioning/alerting
+      readOnly: true
+    - name: dashboards
+      configMap: '{{ .Release.Name }}-grafana-dashboards'
+      mountPath: /etc/grafana/dashboards
       readOnly: true
 
   # -- The alerting contact point reads its endpoint from this variable, so the

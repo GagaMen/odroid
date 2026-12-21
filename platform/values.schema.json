@@ -3051,6 +3051,10 @@
                             "name": {
                               "type": "string"
                             },
+                            "secureJsonData": {
+                              "description": "Write-only settings; reference an environment variable, never a literal secret",
+                              "type": "object"
+                            },
                             "type": {
                               "type": "string"
                             },
