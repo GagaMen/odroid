@@ -1654,7 +1654,9 @@ groups:
       datasourceUid: prometheus
       model:
         editorMode: code
-        expr: (time() - max(velero_backup_last_successful_timestamp)) / 3600
+        # Per target: a working local backup must not hide a dead external one.
+        # Schedules are named <target>-<tier>.
+        expr: (time() - max by (target) (label_replace(velero_backup_last_successful_timestamp{schedule!=""}, "target", "$1", "schedule", "(.+)-[^-]+"))) / 3600
         instant: true
         intervalMs: 1000
         legendFormat: __auto
@@ -1690,7 +1692,7 @@ groups:
     execErrState: Error
     for: 15m
     annotations:
-      summary: '⚠️ Seit über 26 Stunden gab es kein erfolgreiches Velero-Backup.\nLetztes Backup vor {{ $values.A }} Stunden'
+      summary: '⚠️ Seit über 26 Stunden gab es kein erfolgreiches Velero-Backup auf das Ziel "{{ $labels.target }}".\nLetztes Backup vor {{ $values.A }} Stunden'
     labels:
       priority: '3'
     isPaused: false
