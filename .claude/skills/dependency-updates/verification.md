@@ -79,6 +79,17 @@ is in unavailable state` for the minute RustFS was down.
   `execErrState: Error`; they send a datasource-error notification and resolve within a minute
   or two. Tell the user a notification may have arrived.
 
+## cert-manager
+
+Not part of the platform release: it is the Helm release `cert-manager` of the MicroK8s addon.
+Upgrade it one minor version at a time with the command next to `microk8s_cert_manager_version`
+in `ansible/roles/microk8s/defaults/main.yml`.
+
+- Every ClusterIssuer, Issuer and Certificate is `Ready`.
+- Renew one certificate for real, since a broken DNS-01 path otherwise shows only when the next
+  renewal is due: `cmctl renew <certificate> -n <namespace>`. Its Secret holds a new serial
+  within a few minutes; the old certificate stays in use if the renewal fails.
+
 ## Homepage and other single-image apps
 
 - Service answers 200 (`curl -H "Host: <ingress host>" http://<svc>:<port>/`), log has no errors.

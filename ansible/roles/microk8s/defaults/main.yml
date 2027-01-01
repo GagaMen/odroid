@@ -24,5 +24,12 @@ microk8s_addons:
   - metrics-server
   - helm3
 
+# The cert-manager release the addon installs; on its own it takes the version MicroK8s shipped
+# with and never updates it. An enabled addon is not touched by the playbook: upgrade its Helm
+# release one minor version at a time, then set this value to match:
+#   microk8s helm3 upgrade cert-manager oci://quay.io/jetstack/charts/cert-manager \
+#     -n cert-manager --version <version> --reset-then-reuse-values
+microk8s_cert_manager_version: v1.22.0
+
 # The user who gets access to the cluster without sudo.
 microk8s_user: "{{ ansible_facts['user_id'] }}"

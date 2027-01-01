@@ -156,7 +156,9 @@
 
 - name: Enable addons
   become: true
-  ansible.builtin.command: microk8s enable {{ item }}
+  ansible.builtin.command: >-
+    microk8s enable {{ item }}
+    {{ '-V ' ~ microk8s_cert_manager_version if item == 'cert-manager' else '' }}
   loop: "{{ microk8s_addons }}"
   vars:
     microk8s_current_status: "{{ microk8s_status_after_switch.stdout | default(microk8s_status.stdout | default('')) }}"

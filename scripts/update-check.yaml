@@ -28,6 +28,11 @@ pins:
     file: ansible/roles/microk8s/defaults/main.yml
     key: microk8s_channel
     snap: microk8s
+  # Installed by the MicroK8s addon, which never updates it.
+  - name: cert-manager
+    file: ansible/roles/microk8s/defaults/main.yml
+    key: microk8s_cert_manager_version
+    github: cert-manager/cert-manager
 
 # Pins that stay on their major version. A newer major is still reported, as
 # held, together with the reason.
