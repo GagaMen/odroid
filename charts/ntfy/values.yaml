@@ -9,7 +9,7 @@ image:
   # This sets the pull policy for images.
   pullPolicy: IfNotPresent
   # Overrides the image tag whose default is the chart appVersion.
-  tag: "v2.38.3"
+  tag: "v2.41.0"
 
 # This is to override the chart name.
 nameOverride: ""
