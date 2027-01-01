@@ -121,6 +121,8 @@ interface TraefikUpstream {
   hub?: object;
   /** Timeouts towards the proxied servers (Traefik 3.8+) */
   serversTransport?: object;
+  /** TLS options towards proxied TCP servers (Traefik 3.8.2+) */
+  tcpServersTransport?: object;
   oci_meta?: object;
   offering_version?: string | null;
   enabled?: boolean;

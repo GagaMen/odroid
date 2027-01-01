@@ -18542,6 +18542,10 @@
                 "startupProbe": {
                   "type": "object"
                 },
+                "tcpServersTransport": {
+                  "description": "TLS options towards proxied TCP servers (Traefik 3.8.2+)",
+                  "type": "object"
+                },
                 "tlsOptions": {
                   "type": "object"
                 },
