@@ -32,9 +32,6 @@ pins:
 # Pins that stay on their major version. A newer major is still reported, as
 # held, together with the reason.
 hold:
-  typescript: >-
-    ts-json-schema-generator accepts >=5.9 <7 and uses the compiler API; a newer
-    major at the root would leave the generator on its own nested 6.x
   node: stays on the LTS line; moving to the next one is a deliberate step
   npm: >-
     n installs npm together with Node.js, and .npmrc sets engine-strict, so the
