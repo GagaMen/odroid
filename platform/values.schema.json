@@ -17262,8 +17262,22 @@
                         "region": {
                           "type": "string"
                         },
+                        "replication": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "max_uploads_per_endpoint": {
+                              "description": "Object versions each node uploads at once to one remote endpoint; empty or \"0\" means no extra limit",
+                              "type": "string"
+                            }
+                          },
+                          "type": "object"
+                        },
                         "scanner": {
                           "type": "object"
+                        },
+                        "target_store_dir": {
+                          "description": "Root of the notify and audit target queues; empty keeps the image's layout",
+                          "type": "string"
                         },
                         "timeout_profile": {
                           "type": "string"
@@ -17294,6 +17308,13 @@
                 },
                 "enableServiceLinks": {
                   "type": "boolean"
+                },
+                "extraContainers": {
+                  "description": "Sidecars added to each RustFS pod",
+                  "items": {
+                    "type": "object"
+                  },
+                  "type": "array"
                 },
                 "extraEnv": {
                   "items": {
@@ -17375,6 +17396,16 @@
                   "type": "object"
                 },
                 "ingress": {
+                  "type": "object"
+                },
+                "initContainer": {
+                  "additionalProperties": false,
+                  "description": "Init container that prepares the data directory",
+                  "properties": {
+                    "resources": {
+                      "type": "object"
+                    }
+                  },
                   "type": "object"
                 },
                 "livenessProbe": {
@@ -17556,6 +17587,13 @@
                     "externalIPs": {
                       "items": {
                         "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "extraPorts": {
+                      "description": "Extra ports of the Service, e.g. for a sidecar from extraContainers",
+                      "items": {
+                        "type": "object"
                       },
                       "type": "array"
                     },

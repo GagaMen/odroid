@@ -54,6 +54,12 @@ interface RustfsAppConfig {
   console_enable?: string;
   console_address?: string;
   region?: string;
+  /** Root of the notify and audit target queues; empty keeps the image's layout */
+  target_store_dir?: string;
+  replication?: {
+    /** Object versions each node uploads at once to one remote endpoint; empty or "0" means no extra limit */
+    max_uploads_per_endpoint?: string;
+  };
   /** Domains for virtual-hosted-style requests */
   domains?: string;
   ec?: { storage_class_standard?: string };
@@ -80,6 +86,8 @@ interface RustfsService {
   externalIPs?: string[];
   endpoint?: { port?: IntegerType; nodePort?: IntegerType };
   console?: { port?: IntegerType; nodePort?: IntegerType };
+  /** Extra ports of the Service, e.g. for a sidecar from extraContainers */
+  extraPorts?: object[];
 }
 
 interface RustfsTls {
@@ -124,6 +132,10 @@ interface RustfsUpstream {
   extraEnv?: object[];
   extraVolumes?: object[];
   extraVolumeMounts?: object[];
+  /** Sidecars added to each RustFS pod */
+  extraContainers?: object[];
+  /** Init container that prepares the data directory */
+  initContainer?: { resources?: object };
   serviceAccount?: object;
   podAnnotations?: { [key: string]: string };
   podLabels?: { [key: string]: string };
