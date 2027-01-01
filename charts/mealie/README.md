@@ -97,7 +97,7 @@ can be passed through `env`.
 | Parameter | Description | Default |
 |-----------|-------------|---------|
 | `bring.enabled` | Run the bridge sidecar | `false` |
-| `bring.image` | Bridge image | `ghcr.io/felixschndr/mealie-bring-api:1.3.1` |
+| `bring.image` | Bridge image | `ghcr.io/felixschndr/mealie-bring-api:1.3.2` |
 | `bring.username` | Bring account email. **Required** with `bring.enabled` | `""` |
 | `bring.password` | Bring account password. **Required** with `bring.enabled` | `""` |
 | `bring.listName` | Exact name of the target list (case-insensitive). **Required** | `""` |
