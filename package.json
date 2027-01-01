@@ -3,7 +3,7 @@
   "private": true,
   "description": "Dev tooling for Helm chart JSON Schema generation",
   "engines": {
-    "node": "26.14.0",
+    "node": "26.15.1",
     "npm": "11.21.3"
   },
   "scripts": {
