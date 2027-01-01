@@ -303,6 +303,8 @@ interface LokiGateway extends LokiComponentBase {
   podSecurityContext?: object;
   containerSecurityContext?: object;
   basicAuth?: object;
+  /** User who may reach every tenant and the UI through the gateway */
+  admin?: object;
   nginxConfig?: object;
   ingress?: object;
   /** Proxy that runs the gateway: nginx or envoy */
